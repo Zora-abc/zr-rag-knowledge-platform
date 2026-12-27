@@ -1,0 +1,13 @@
+package com.zr.rag;
+
+import org.mybatis.spring.annotation.MapperScan;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+@MapperScan("com.zr.rag.mapper")
+public class ZrRagApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(ZrRagApplication.class, args);
+    }
+}

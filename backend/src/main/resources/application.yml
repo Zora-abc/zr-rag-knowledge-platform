@@ -1,0 +1,44 @@
+server:
+  port: 8081
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/zr_rag_knowledge_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+    username: root
+    password: ${ZR_DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+
+zr:
+  rag:
+    upload-dir: ${ZR_UPLOAD_DIR:./uploads}
+    embedding:
+      provider: ${ZR_EMBEDDING_PROVIDER:local}   # local / dashscope / ollama
+      model: ${ZR_EMBEDDING_MODEL:hash-1024}
+      base-url: ${ZR_EMBEDDING_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode/v1}
+      api-key: ${DASHSCOPE_API_KEY:}
+      dimension: ${ZR_EMBEDDING_DIMENSION:1024}
+    llm:
+      provider: ${ZR_LLM_PROVIDER:local}         # local / deepseek
+      base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com/v1}
+      model: ${DEEPSEEK_MODEL:deepseek-chat}
+      api-key: ${DEEPSEEK_API_KEY:}
+    retrieval:
+      vector-top-k: 20
+      bm25-top-k: 20
+      rrf-k: 60
+      rerank-top-k: 4
+      refuse-threshold: 0.12
+      # 三路弱信号拒答下限（按 26 条评测集标定；切换 Embedding 模型后需重新标定）
+      vector-floor: 0.16
+      bm25-floor: 3.0
+      coverage-floor: 0.20
+      chunk-max-chars: 900
+      chunk-overlap: 120
