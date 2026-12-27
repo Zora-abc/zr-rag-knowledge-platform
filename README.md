@@ -20,6 +20,7 @@
 | 模型 | OpenAI 兼容协议：Embedding（通义 / Ollama）、生成（DeepSeek） |
 | 前端 | Vue 3、Vite 5、Element Plus、ECharts、Pinia、Vue Router（浅色科技蓝中后台） |
 | 评测 | Python 3 标准库脚本 + 后端评测服务，无第三方依赖 |
+| 部署与 CI | Docker Compose、GitHub Actions、Nginx |
 
 ## 目录结构
 
@@ -33,8 +34,34 @@
 │   ├── eval_cases.json         # 26 条离线评测用例
 │   └── 评测报告.md             # 三策略实测对照报告
 ├── scripts/eval_rag.py         # 离线评测脚本
+├── docker-compose.yml          # 一键启动 MySQL + 后端 + 前端
+├── .env.example                # 环境变量模板（密码不入库）
+├── .github/workflows/ci.yml    # 后端单测 + 前端构建 CI
+├── backend/Dockerfile          # 后端多阶段镜像
+├── frontend/Dockerfile         # 前端构建 + Nginx 镜像
+├── frontend/nginx.conf         # 静态资源与 /api 反向代理
 └── backend/uploads/            # 本地上传目录（已忽略）
 ```
+
+## Docker Compose 一键启动（推荐）
+
+需要本机安装 Docker Engine 与 Docker Compose v2：
+
+```bash
+cp .env.example .env
+# 编辑 .env，填写 DB_PASSWORD（不入库）
+docker compose up -d --build
+```
+
+启动后访问 `http://localhost:5174`（前端由 Nginx 托管并将 `/api` 反向代理到后端 `8081`）；MySQL 映射在 `3308` 端口以避免与本机 MySQL 冲突，数据库在容器首次初始化时自动执行 `sql/` 建表脚本，上传文件与文档数据分别持久化到 `uploads_data` 和 `db_data` 卷。
+
+```bash
+docker compose ps              # 查看服务状态与健康检查
+docker compose logs -f backend # 查看后端日志
+docker compose down            # 停止服务（数据卷保留）
+```
+
+国内构建如 npm 较慢，可在 `.env` 中设置 `NPM_REGISTRY=https://registry.npmmirror.com`。
 
 ## 快速启动
 
